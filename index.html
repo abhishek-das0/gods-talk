@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gods Tap & Talk</title>
+  <style>
+    :root {
+      --bg: #fffbf2;
+      --card: #ffffff;
+      --text: #1e1b4b;
+      --muted: #475569;
+      --accent: #ea580c;
+      --accent-dark: #c2410c;
+      --game: #7c3aed;
+      --shadow: 0 12px 24px -6px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      background: #ffffff;
+      border-bottom: 2px solid #fef3c7;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .title-wrap { display: flex; align-items: center; gap: 12px; }
+    .title-wrap span { font-size: 36px; }
+    .title-wrap h1 { margin: 0; font-size: 1.5rem; color: #7c2d12; }
+    .title-wrap p { margin: 0; font-size: 0.92rem; color: var(--muted); }
+
+    .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+    .count-pill {
+      background: #fef3c7;
+      color: #9a3412;
+      font-weight: 800;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+    }
+
+    .voice-select {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #1e293b;
+      background: #ffffff;
+      max-width: 210px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 12px 18px;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-orange { background: var(--accent); color: #fff; }
+    .btn-orange:hover { background: var(--accent-dark); }
+    .btn-purple { background: var(--game); color: #fff; }
+    .btn-light { background: #f1f5f9; color: #1e293b; }
+
+    main {
+      max-width: 1120px;
+      margin: 24px auto;
+      padding: 0 20px 60px;
+    }
+
+    .game-banner {
+      background: #f5f3ff;
+      border: 2px solid #c4b5fd;
+      border-radius: 18px;
+      padding: 18px 22px;
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .game-banner.hidden, .modal.hidden { display: none; }
+    .game-prompt { font-size: 1.35rem; font-weight: 900; color: #4c1d95; }
+
+    .deity-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 22px;
+    }
+
+    .deity-card {
+      background: var(--card);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      border: 3px solid transparent;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+      text-align: center;
+      padding-bottom: 18px;
+    }
+    .deity-card:hover {
+      transform: translateY(-5px);
+      border-color: #fcd34d;
+    }
+    .deity-card.speaking {
+      border-color: var(--accent);
+      background: #fffbeb;
+      transform: scale(1.03);
+    }
+    .deity-card.correct-pick {
+      border-color: #16a34a;
+      background: #dcfce7;
+    }
+    .deity-card.wrong-pick {
+      border-color: #ef4444;
+      background: #fee2e2;
+    }
+
+    .deity-art {
+      height: 230px;
+      padding: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .deity-art img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+      border-radius: 12px;
+    }
+
+    .deity-name {
+      font-size: 1.3rem;
+      font-weight: 900;
+      margin: 12px 10px 4px;
+      color: #311005;
+    }
+    .deity-hint {
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    /* Big Preview Modal */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+    .modal-box {
+      background: #ffffff;
+      border-radius: 26px;
+      padding: 24px;
+      max-width: 580px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+    }
+    .modal-stage {
+      height: 380px;
+      border-radius: 18px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+    .modal-stage img {
+      max-width: 100%;
+      max-height: 100%;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      border-radius: 14px;
+    }
+    .modal-title { font-size: 1.8rem; font-weight: 900; margin: 0 0 16px; color: #431407; }
+    .modal-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="title-wrap">
+      <span>🌸</span>
+      <div>
+        <h1>Gods Tap & Talk</h1>
+        <p>Tap a picture to zoom in, then press Say Name!</p>
+      </div>
+    </div>
+    <div class="controls">
+      <span class="count-pill" id="godCountPill">0 Gods</span>
+      <select id="voiceSelect" class="voice-select" onchange="onVoiceChange()" title="Choose Voice"></select>
+      <button class="btn btn-light" onclick="shuffleGods()">🔀 Mix Order</button>
+      <button class="btn btn-purple" id="gameModeBtn" onclick="toggleGameMode()">🎮 Listen & Find Game</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="game-banner hidden" id="gameBanner">
+      <div>
+        <div class="game-prompt" id="gamePromptText">Tap: Lord Ganesha!</div>
+        <div style="font-size: 0.95rem; color: #5b21b6; font-weight: 700;" id="gameScoreText">Score: 0</div>
+      </div>
+      <div style="display: flex; gap: 10px;">
+        <button class="btn btn-orange" onclick="repeatTarget()">🔊 Say Again</button>
+        <button class="btn btn-light" onclick="toggleGameMode()">Exit Game</button>
+      </div>
+    </div>
+
+    <div class="deity-grid" id="deityGrid"></div>
+  </main>
+
+  <div class="modal hidden" id="previewModal" onclick="if (event.target === this) closePreview()">
+    <div class="modal-box">
+      <div class="modal-stage" id="modalStage"></div>
+      <h2 class="modal-title" id="modalTitle"></h2>
+      <div class="modal-actions">
+        <button class="btn btn-orange" id="sayNameBtn" onclick="revealModalName()">🔊 Say Name</button>
+        <button class="btn btn-light" onclick="closePreview()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const DEITIES = [
+      { id: "hanuman", name: "Lord Hanuman", speak: "Lord Hanuman", bg: "#fef3c7", img: "gods/hanuman.jpg" },
+      { id: "ganesha", name: "Lord Ganesha", speak: "Lord Ganesha", bg: "#fef3c7", img: "gods/ganesha.jpg" },
+      { id: "shiva", name: "Lord Shiva", speak: "Lord Shiva", bg: "#e0f2fe", img: "gods/shiva.jpg" },
+      { id: "vishnu", name: "Lord Vishnu", speak: "Lord Vishnu", bg: "#e0f2fe", img: "gods/vishnu.jpg" },
+      { id: "brahma", name: "Lord Brahma", speak: "Lord Brahma", bg: "#fef3c7", img: "gods/brahma.jpg" },
+      { id: "durga", name: "Goddess Durga", speak: "Goddess Durga", bg: "#fce7f3", img: "gods/durga.jpg" },
+      { id: "kali", name: "Goddess Kali", speak: "Goddess Kali", bg: "#e0f2fe", img: "gods/kali.jpg" },
+      { id: "krishna", name: "Lord Krishna", speak: "Lord Krishna", bg: "#dcfce7", img: "gods/krishna.jpg" },
+      { id: "rama", name: "Lord Rama", speak: "Lord Rama", bg: "#fef3c7", img: "gods/rama.jpg" },
+      { id: "saraswati", name: "Goddess Saraswati", speak: "Goddess Saraswati", bg: "#f1f5f9", img: "gods/saraswati.jpg" },
+      { id: "lakshmi", name: "Goddess Lakshmi", speak: "Goddess Lakshmi", bg: "#fce7f3", img: "gods/lakshmi.jpg" },
+      { id: "murugan", name: "Lord Murugan", speak: "Lord Murugan", bg: "#dcfce7", img: "gods/murugan.jpg" },
+      { id: "surya", name: "Lord Surya", speak: "Lord Surya", bg: "#ffedd5", img: "gods/surya.jpg" }
+    ];
+
+    const CARD_COLORS = [
+      "#fef3c7", "#dcfce7", "#e0f2fe", "#fae8ff",
+      "#ffedd5", "#e0e7ff", "#ccfbf1", "#fce7f3"
+    ];
+
+    let activeGods = [...DEITIES];
+    let gameMode = false;
+    let targetGod = null;
+    let gameScore = 0;
+    let currentModalGod = null;
+    let preferredUsVoice = null;
+
+    function populateVoices() {
+      if (!("speechSynthesis" in window)) return;
+      const allVoices = window.speechSynthesis.getVoices() || [];
+      const select = document.getElementById("voiceSelect");
+      if (!allVoices.length) return;
+
+      const novelty = /albert|bad news|bahh|bells|boing|bubbles|cellos|fred|good news|jester|junior|kathy|organ|ralph|superstar|trinoids|whisper|wobble|zarvox/i;
+      const cleanUsVoices = allVoices.filter(v => /^en[-_]US$/i.test(v.lang) && !novelty.test(v.name));
+      const listToShow = cleanUsVoices.length > 0 ? cleanUsVoices : allVoices.filter(v => /^en/i.test(v.lang));
+
+      select.innerHTML = "";
+      listToShow.forEach(v => {
+        const opt = document.createElement("option");
+        opt.value = v.name;
+        opt.textContent = v.name;
+        select.appendChild(opt);
+      });
+
+      const best =
+        listToShow.find(v => /google us english/i.test(v.name)) ||
+        listToShow.find(v => /samantha \(enhanced\)/i.test(v.name)) ||
+        listToShow.find(v => /samantha|ava|allison|nora|jenny|aria|guy/i.test(v.name)) ||
+        listToShow[0] ||
+        null;
+
+      if (best) {
+        select.value = best.name;
+        preferredUsVoice = best;
+      }
+    }
+
+    function onVoiceChange() {
+      const selectedName = document.getElementById("voiceSelect").value;
+      const voices = window.speechSynthesis.getVoices() || [];
+      preferredUsVoice = voices.find(v => v.name === selectedName) || null;
+    }
+
+    if ("speechSynthesis" in window) {
+      populateVoices();
+      window.speechSynthesis.onvoiceschanged = populateVoices;
+    }
+
+    function speakText(text, cardEl = null) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+
+      const utter = new SpeechSynthesisUtterance(text);
+      if (!preferredUsVoice) populateVoices();
+      if (preferredUsVoice) utter.voice = preferredUsVoice;
+      utter.lang = "en-US";
+      utter.rate = 0.94;
+      utter.pitch = 1.0;
+
+      if (cardEl) {
+        cardEl.classList.add("speaking");
+        utter.onend = () => cardEl.classList.remove("speaking");
+        utter.onerror = () => cardEl.classList.remove("speaking");
+      }
+      window.speechSynthesis.speak(utter);
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById("deityGrid");
+      grid.innerHTML = "";
+      document.getElementById("godCountPill").textContent = `🌸 ${activeGods.length} Gods`;
+
+      activeGods.forEach((god, idx) => {
+        const card = document.createElement("div");
+        card.className = "deity-card";
+        card.id = `card-${god.id}`;
+        card.onclick = () => handleCardTap(god, card, idx);
+
+        const bg = god.bg || CARD_COLORS[idx % CARD_COLORS.length];
+
+        card.innerHTML = `
+          <div class="deity-art" style="background:${bg};">
+            <img src="${god.img}" alt="${god.name}" loading="lazy" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22100%22 height=%22100%22><text y=%2260%22 x=%2220%22 font-size=%2250%22>🌸</text></svg>';" />
+          </div>
+          <div class="deity-name">${god.name}</div>
+          <div class="deity-hint">🔍 Tap to zoom in</div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function openPreview(god, bg) {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      currentModalGod = god;
+      const stage = document.getElementById("modalStage");
+      stage.style.background = bg || "#fef3c7";
+      stage.innerHTML = `<img src="${god.img}" alt="${god.name}" />`;
+      document.getElementById("modalTitle").textContent = god.name;
+      document.getElementById("sayNameBtn").textContent = "🔊 Say Name";
+      document.getElementById("previewModal").classList.remove("hidden");
+    }
+
+    function revealModalName() {
+      if (!currentModalGod) return;
+      document.getElementById("sayNameBtn").textContent = "🔊 Say Name Again";
+      speakText(currentModalGod.speak);
+    }
+
+    function closePreview() {
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      document.getElementById("previewModal").classList.add("hidden");
+      currentModalGod = null;
+    }
+
+    function shuffleGods() {
+      for (let i = activeGods.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [activeGods[i], activeGods[j]] = [activeGods[j], activeGods[i]];
+      }
+      renderGrid();
+      if (gameMode) pickNewRound();
+    }
+
+    function handleCardTap(god, cardEl, idx) {
+      if (!gameMode) {
+        const bg = god.bg || CARD_COLORS[idx % CARD_COLORS.length];
+        openPreview(god, bg);
+        return;
+      }
+
+      document.querySelectorAll(".deity-card").forEach(c => c.classList.remove("correct-pick", "wrong-pick"));
+      if (targetGod && god.id === targetGod.id) {
+        gameScore++;
+        cardEl.classList.add("correct-pick");
+        document.getElementById("gameScoreText").textContent = `Score: ${gameScore}`;
+        speakText(`Yay! That is ${god.speak}`, cardEl);
+        setTimeout(pickNewRound, 1400);
+      } else {
+        cardEl.classList.add("wrong-pick");
+        speakText(`That is ${god.speak}. Try finding ${targetGod.speak}`);
+      }
+    }
+
+    function toggleGameMode() {
+      gameMode = !gameMode;
+      gameScore = 0;
+      document.getElementById("gameScoreText").textContent = "Score: 0";
+      document.getElementById("gameBanner").classList.toggle("hidden", !gameMode);
+      document.querySelectorAll(".deity-card").forEach(c => c.classList.remove("correct-pick", "wrong-pick"));
+      if (gameMode) pickNewRound();
+    }
+
+    function pickNewRound() {
+      document.querySelectorAll(".deity-card").forEach(c => c.classList.remove("correct-pick", "wrong-pick"));
+      targetGod = activeGods[Math.floor(Math.random() * activeGods.length)];
+      document.getElementById("gamePromptText").textContent = `Tap: ${targetGod.name}!`;
+      speakText(`Can you tap ${targetGod.speak}`);
+    }
+
+    function repeatTarget() {
+      if (!targetGod) return;
+      speakText(`Tap ${targetGod.speak}`);
+    }
+
+    renderGrid();
+  </script>
+</body>
+</html>
